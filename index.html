@@ -168,6 +168,7 @@
   $("adminClose").onclick=()=> $("adminOverlay").classList.remove("show");
   $("adminOverlay").addEventListener("click",e=>{if(e.target===$("adminOverlay"))$("adminOverlay").classList.remove("show");});
   function setAdmin(session){$("loginArea").classList.toggle("hidden",!!session);$("manageArea").classList.toggle("hidden",!session);if(session)renderAdminList();}
+  setAdmin(null);
   $("loginBtn").onclick=async()=>{
     $("adminStatus").textContent="در حال ورود...";
     const {error}=await db.auth.signInWithPassword({email:$("adminEmail").value.trim(),password:$("adminPassword").value});
