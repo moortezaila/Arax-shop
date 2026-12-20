@@ -23,4 +23,46 @@
 </main>
 <footer class="footer"><strong>ARAX</strong><div>مشاوره و ثبت سفارش: ۰۹۱۵۹۰۰۹۷۰۶</div><div class="small">برای ثبت سفارش، روی دکمه واتساپ یا دکمه سفارش هر محصول بزنید.</div></footer>
 <a class="whatsapp" href="https://wa.me/989159009706" target="_blank" rel="noopener">سفارش در واتساپ</a>
+const {error} = await db.storage.from("product-images").upload(path,file);
+    if(error) { status.textContent = error.message; return; }
+    image_url = db.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+  }
+
+  const {error} = await db.from("products").insert({
+    name,price,category,image_url
+  });
+  status.textContent = error ? error.message : "محصول ثبت شد";
+  if(!error) loadProducts();
+};
+
+window.deleteProduct = async id => {
+  if(!confirm("محصول حذف شود؟")) return;
+  const {error} = await db.from("products").delete().eq("id",id);
+  status.textContent = error ? error.message : "حذف شد";
+  loadProducts();
+};
+
+window.editProduct = async (id,oldName,oldPrice) => {
+  const name = prompt("نام جدید محصول:",oldName);
+  if(name === null) return;
+  const price = Number(prompt("قیمت جدید:",oldPrice));
+  if(!price) return;
+  const {error} = await db.from("products").update({name,price}).eq("id",id);
+  status.textContent = error ? error.message : "ویرایش شد";
+  loadProducts();
+};
+
+document.getElementById("logout").onclick = async () => {
+  await db.auth.signOut();
+  document.getElementById("manage").style.display = "none";
+  status.textContent = "خارج شدی";
+};
+
+db.auth.getSession().then(({data}) => {
+  if(data.session) {
+    document.getElementById("manage").style.display = "block";
+    loadProducts();
+  }
+});
+</script>
 </body></html>
